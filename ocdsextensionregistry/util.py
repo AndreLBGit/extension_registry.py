@@ -3,7 +3,7 @@ import os
 import warnings
 from io import BytesIO
 from operator import attrgetter
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
 import jsonref
@@ -104,7 +104,7 @@ def _resolve(data_or_url):
 
     if parsed.scheme:
         if parsed.scheme == "file":
-            with open(data_or_url[FILE_URI_OFFSET:]) as f:
+            with open(unquote(data_or_url[FILE_URI_OFFSET:])) as f:
                 return f.read()
 
         response = session.get(data_or_url)
@@ -121,14 +121,15 @@ def _resolve_zip(url, base=""):
     parsed = urlsplit(url)
 
     if parsed.scheme == "file":
-        if url.endswith(".zip"):
-            with open(url[FILE_URI_OFFSET:], "rb") as f:
+        path = unquote(url[FILE_URI_OFFSET:])
+        if path.endswith(".zip"):
+            with open(path, "rb") as f:
                 io = BytesIO(f.read())
         else:
             io = BytesIO()
             with ZipFile(io, "w") as zipfile:
-                zipfile.write(url[FILE_URI_OFFSET:], arcname="zip/")
-                for root, dirs, files in os.walk(os.path.join(url[FILE_URI_OFFSET:], base)):
+                zipfile.write(path, arcname="zip/")
+                for root, dirs, files in os.walk(os.path.join(path, base)):
                     for directory in dirs:
                         if directory == "__pycache__":
                             dirs.remove(directory)

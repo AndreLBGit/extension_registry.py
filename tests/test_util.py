@@ -1,8 +1,32 @@
+from zipfile import ZipFile
+
 import pytest
 
 from ocdsextensionregistry import ExtensionVersion
 from ocdsextensionregistry.exceptions import UnknownLatestVersion
-from ocdsextensionregistry.util import get_latest_version
+from ocdsextensionregistry.util import _resolve, _resolve_zip, get_latest_version
+
+
+def test_resolve_file_uri(tmp_path):
+    path = tmp_path / "extension versions #1.csv"
+    path.write_text("Id,Version", encoding="utf-8")
+
+    assert _resolve(path.as_uri()) == "Id,Version"
+
+
+@pytest.mark.parametrize("archive", [False, True])
+def test_resolve_zip_file_uri(tmp_path, archive):
+    path = tmp_path / "my extension"
+    if archive:
+        path = path.with_suffix(".zip")
+        with ZipFile(path, "w") as z:
+            z.writestr("zip/extension.json", "{}")
+    else:
+        path.mkdir()
+        (path / "extension.json").write_text("{}", encoding="utf-8")
+
+    with _resolve_zip(path.as_uri()) as z:
+        assert z.read("zip/extension.json") == b"{}"
 
 
 def test_get_latest_version_one():

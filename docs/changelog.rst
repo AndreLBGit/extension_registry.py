@@ -4,6 +4,7 @@ Changelog
 Unreleased
 ----------
 
+-  Decode percent escapes in file URIs for local registry files, extension directories and ZIP archives.
 -  Add support for Python 3.14, 3.15.
 -  Drop support for Python 3.10.
 
